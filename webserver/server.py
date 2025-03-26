@@ -195,11 +195,13 @@ def login():
 
 
 if __name__ == "__main__":
+    # package for creating command line interfaces/tools
 	import click
 
+    # Click based on function decorators
 	@click.command()
-	@click.option('--debug', is_flag=True)
-	@click.option('--threaded', is_flag=True)
+	@click.option('--debug', is_flag=True)              # turn on debug mode
+	@click.option('--threaded', is_flag=True)           # handle multiple requests concurrently
 	@click.argument('HOST', default='0.0.0.0')
 	@click.argument('PORT', default=8111, type=int)
 	def run(debug, threaded, host, port):
