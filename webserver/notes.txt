@@ -1,0 +1,16 @@
+can use bootsrap framework for frontend
+
+cursor object returned by query execution
+    - cursor.fetchone() --> retrieves next row of table, None if not availabe
+    - cursor.fetchall() --> returns all rows as a list of tuples
+    - iterable
+        for row in cursor:
+            pass
+
+**kwargs
+*args
+enable arbitrary number of arguments for functions
+
+**kwargs gives keyword as a dictionary
+    
+    

@@ -8,8 +8,8 @@ Go to http://localhost:8111 in your browser.
 A debugger such as "pdb" may be helpful for debugging.
 Read about it online.
 """
+
 import os
-  # accessible as a variable in index.html:
 from sqlalchemy import *
 from sqlalchemy.pool import NullPool
 from flask import Flask, request, render_template, g, redirect, Response        # g is a namespace object storing global data/context
@@ -18,34 +18,16 @@ tmpl_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')
 app = Flask(__name__, template_folder=tmpl_dir)
 
 
-#
-# The following is a dummy URI that does not connect to a valid database. You will need to modify it to connect to your Part 2 database in order to use the data.
-#
-# XXX: The URI should be in the format of: 
-#
-#     postgresql://USER:PASSWORD@34.148.223.31/proj1part2
-#
-# For example, if you had username zy2431 and password 123123, then the following line would be:
-#
-#     DATABASEURI = "postgresql://zy2431:123123@34.148.223.31/proj1part2"
-#
-# Modify these with your own credentials you received from TA!
+# database credentials and URI to connect to postgresql database
 DATABASE_USERNAME = "ss7373"
 DATABASE_PASSWRD = "392982"
 DATABASE_HOST = "34.148.223.31"
 DATABASEURI = f"postgresql://{DATABASE_USERNAME}:{DATABASE_PASSWRD}@{DATABASE_HOST}/proj1part2"
 
-
-#
-# This line creates a database engine that knows how to connect to the URI above.
-#
+# creates database engine that knows how to connect to the URI above
 engine = create_engine(DATABASEURI)
 
-#
-# Example of running queries in your database
-# Note that this will probably not work if you already have a table named 'test' in your database, containing meaningful data. This is only an example showing you how to run queries in your database using SQLAlchemy.
-# Using in python context manager to automatically close connection after use
-#
+# example of running queries in your database
 with engine.connect() as conn:
     create_table_command = """
     CREATE TABLE IF NOT EXISTS test (
@@ -70,7 +52,7 @@ def before_request():
     The variable g is globally accessible.
     """
     try:
-        # use g object to refer to db connection object throughout app
+        # setup g object before each request to refer to db connection object
         g.conn = engine.connect()
     except:
         print("uh oh, problem connecting to database")
@@ -84,11 +66,15 @@ def teardown_request(exception):
     If you don't, the database could run out of memory!
     """
     try:
+        # close connection after each request
         g.conn.close()
     except Exception as e:
         pass
 
 
+#
+# Example of a detail page
+#
 @app.route('/detail')
 def detail():
     store_name = "Brewed Awakening"
@@ -113,6 +99,9 @@ def detail():
     return render_template("detail.html", store_info=store_info, review_info=review_info)
 
 
+#
+# Home page
+#
 @app.route('/')
 def index():
     """
@@ -129,63 +118,21 @@ def index():
     print(request.args)
 
 
-    #
-    # example of a database query
-    #
-
+    # select all store data from the coffeeshop table
     select_query = "SELECT store_name, address, open_time, close_time from coffeeshop"
     cursor = g.conn.execute(text(select_query))
 
-    shops = []
-    for row in cursor:
-        shops.append(row)
-    
+    shops = cursor.fetchall()
     cursor.close()
 
+    # use jinja templates to dynammicaly generate HTML
+    context = {}
+    context["shops"] = shops
 
-
-    #
-    # Flask uses Jinja templates, which is an extension to HTML where you can
-    # pass data to a template and dynamically generate HTML based on the data
-    # (you can think of it as simple PHP)
-    # documentation: https://realpython.com/primer-on-jinja-templating/
-    #
-    # You can see an example template in templates/index.html
-    #
-    # context are the variables that are passed to the template.
-    # for example, "data" key in the context variable defined below will be 
-    # accessible as a variable in index.html:
-    #
-    #     # will print: [u'grace hopper', u'alan turing', u'ada lovelace']
-    #     <div>{{data}}</div>
-    #     
-    #     # creates a <div> tag for each element in data
-    #     # will print: 
-    #     #
-    #     #   <div>grace hopper</div>
-    #     #   <div>alan turing</div>
-    #     #   <div>ada lovelace</div>
-    #     #
-    #     {% for n in data %}
-    #     <div>{{n}}</div>
-    #     {% endfor %}
-    #
-    context = dict(data = shops)
-
-
-    #
-    # render_template looks in the templates/ folder for files.
-    # for example, the below file reads template/index.html
-    #
     return render_template("index.html", **context)
 
 #
-# This is an example of a different path.  You can see it at:
-# 
-#     localhost:8111/another
-#
-# Notice that the function name is another() rather than index()
-# The functions for each app.route need to have different names
+# This is an example of a different path
 #
 @app.route('/another')
 def another():
