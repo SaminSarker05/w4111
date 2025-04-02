@@ -35,11 +35,6 @@ with engine.connect() as conn:
         name text
     )
     """
-    # res = conn.execute(text(create_table_command))
-    # insert_table_command = """INSERT INTO test(name) VALUES ('grace hopper'), ('alan turing'), ('ada lovelace')"""
-    # res = conn.execute(text(insert_table_command))
-    # # you need to commit for create, insert, update queries to reflect
-    # conn.commit()
 
 
 @app.before_request
@@ -73,34 +68,9 @@ def teardown_request(exception):
 
 
 #
-# Example of a detail page
-#
-@app.route('/detail')
-def detail():
-    store_name = "Brewed Awakening"
-
-    select_query = f"SELECT * from coffeeshop WHERE store_name = '{store_name}';"
-
-    cursor = g.conn.execute(text(select_query))
-    store_info = cursor.fetchone()
-    
-    select_query = f"""SELECT c.first_name, r.rating, r.comment, r.review_date
-                    FROM customer AS c
-                    JOIN review AS r ON c.customer_id=r.customer_id
-                    JOIN coffeeshop AS cs ON cs.store_id=r.store_id
-                    WHERE cs.store_name='{store_name}';"""
-    
-    cursor = g.conn.execute(text(select_query))
-    review_info = []
-    for row in cursor:
-        review_info.append(row)
-    
-    cursor.close()
-    return render_template("detail.html", store_info=store_info, review_info=review_info)
-
-
-#
-# Home page
+# home page
+# show all coffee shops in database with search bar and preference options
+# maybe add a map
 #
 @app.route('/')
 def index():
@@ -118,9 +88,14 @@ def index():
     print(request.args)
 
 
-    # select all store data from the coffeeshop table
-    select_query = "SELECT store_name, address, open_time, close_time from coffeeshop"
-    cursor = g.conn.execute(text(select_query))
+    # get all store data and each average rating
+    query = """
+                SELECT store_name, address, open_time, close_time, phone, avg(r.rating) as avg_rating
+                from coffeeshop as cs
+                join review as r on cs.store_id=r.store_id
+                group by store_name, address, open_time, close_time, phone
+            """
+    cursor = g.conn.execute(text(query))
 
     shops = cursor.fetchall()
     cursor.close()
@@ -129,7 +104,55 @@ def index():
     context = {}
     context["shops"] = shops
 
-    return render_template("index.html", **context)
+    return render_template("home.html", **context)
+
+
+#
+# shop detail page
+# shop information, reviews, and menu
+# 
+@app.route('/shop/<int:store_id>')
+def view_shop(store_id):
+    print(store_id)
+
+    # fetch store details
+    query = f"""
+                SELECT store_name, address, open_time, close_time, phone, avg(r.rating) as avg_rating
+                from coffeeshop as cs
+                join review as r on cs.store_id=r.store_id
+                where cs.store_id={store_id}
+                group by store_name, address, open_time, close_time, phone;
+            """
+    cursor = g.conn.execute(text(query))
+
+    context = {}
+    context["store_info"] = cursor.fetchone()
+
+    # fetch store reviews
+    query = f"""
+                select c.first_name, r.rating, r.comment, r.review_date
+                from customer as c
+                join review as r on c.customer_id=r.customer_id
+                join coffeeshop as cs on cs.store_id=r.store_id
+                where cs.store_id={store_id}
+            """
+    cursor = g.conn.execute(text(query))
+
+    context["reviews"] = cursor.fetchall()
+
+    # fetch store menu items
+    query = f"""
+                select item_name, price, availability
+                from menuitem as mi
+                join coffeeshop as cs on cs.store_id=mi.store_id
+                where cs.store_id={store_id}
+            """
+
+    cursor = g.conn.execute(text(query))
+    context["menu_items"] = cursor.fetchall()
+
+    return render_template("store_detail.html", **context)
+
 
 #
 # This is an example of a different path

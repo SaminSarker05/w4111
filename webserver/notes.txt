@@ -1,3 +1,11 @@
+
+TODO:
+    - [NOW] detail page for each shop 
+    - login and storing user session
+    - ability to add reviews
+    - search feaure on home page
+
+
 can use bootsrap framework for frontend
 
 cursor object returned by query execution
@@ -12,5 +20,8 @@ cursor object returned by query execution
 enable arbitrary number of arguments for functions
 
 **kwargs gives keyword as a dictionary
+
+
+
     
     
