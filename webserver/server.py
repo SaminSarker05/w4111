@@ -74,21 +74,7 @@ def teardown_request(exception):
 #
 @app.route('/')
 def index():
-    """
-    request is a special object that Flask provides to access web request information:
-
-    request.method:   "GET" or "POST"
-    request.form:     if the browser submitted a form, this contains the data in the form
-    request.args:     dictionary of URL arguments, e.g., {a:1, b:2} for http://localhost?a=1&b=2
-
-    See its API: https://flask.palletsprojects.com/en/1.1.x/api/#incoming-request-data
-    """
-
-    # DEBUG: this is debugging code to see what request looks like
-    print(request.args)
-
-
-    # get all store data and each average rating
+    # fetch all store data and use aggregate function to calculate rating
     query = """
                 SELECT store_name, address, open_time, close_time, phone, avg(r.rating) as avg_rating
                 from coffeeshop as cs
@@ -128,39 +114,55 @@ def view_shop(store_id):
     context = {}
     context["store_info"] = cursor.fetchone()
 
-    # fetch store reviews
+    # fetch customer reviews
     query = f"""
                 select c.first_name, r.rating, r.comment, r.review_date
                 from customer as c
                 join review as r on c.customer_id=r.customer_id
                 join coffeeshop as cs on cs.store_id=r.store_id
                 where cs.store_id={store_id}
+                order by r.rating
             """
     cursor = g.conn.execute(text(query))
 
     context["reviews"] = cursor.fetchall()
 
-    # fetch store menu items
+    # fetch menu items
     query = f"""
                 select item_name, price, availability
                 from menuitem as mi
-                join coffeeshop as cs on cs.store_id=mi.store_id
+                join has_menu as hm on mi.menu_id=hm.menu_id
+                join coffeeshop as cs on cs.store_id=hm.store_id
                 where cs.store_id={store_id}
             """
 
     cursor = g.conn.execute(text(query))
     context["menu_items"] = cursor.fetchall()
 
-    return render_template("store_detail.html", **context)
+    # fetch store amenities
+    query = f"""
+                select amenity_name, description
+                from amenity as a
+                join has_amenities as ha on a.amenity_id = ha.amenity_id
+                join coffeeshop as cs on cs.store_id=ha.store_id
+                where cs.store_id={store_id}
+            """
+        
+    cursor = g.conn.execute(text(query))
+    context["amenities"] = cursor.fetchall()
 
+    return render_template("shop.html", **context)
 
 #
-# This is an example of a different path
+# function to submit review given form
 #
-@app.route('/another')
-def another():
-    return render_template("another.html")
+@app.route('/submit_review', methods=['POST'])
+def submit_review():
+    print("hello world")
 
+
+    return redirect("/")
+    
 
 # Example of adding new data to the database
 @app.route('/add', methods=['POST'])

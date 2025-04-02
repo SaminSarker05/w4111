@@ -1,7 +1,7 @@
 
 TODO:
-    - [NOW] detail page for each shop 
-    - login and storing user session
+    - [DONE] detail page for each shop 
+    - [NOW] login and storing user session
     - ability to add reviews
     - search feaure on home page
 
@@ -23,5 +23,19 @@ enable arbitrary number of arguments for functions
 
 
 
-    
-    
+    """
+    request is a special object that Flask provides to access web request information:
+
+    request.method:   "GET" or "POST"
+    request.form:     if the browser submitted a form, this contains the data in the form
+    request.args:     dictionary of URL arguments, e.g., {a:1, b:2} for http://localhost?a=1&b=2
+
+    See its API: https://flask.palletsprojects.com/en/1.1.x/api/#incoming-request-data
+    """
+
+
+pages:
+    - home page with all coffee shops and search bar
+    - detail page for each store with reviews, menu items, and amenities
+    - detail page for each customer where they visiten and when
+

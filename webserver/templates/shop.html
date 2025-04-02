@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+    <style>
+        body{ 
+          font-size: 15pt;
+          font-family: "Space Mono", monospace;
+        }
+      </style>
+      <head>
+        <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+      </head>
+
+<body>
+    <h1>CafeDB</h1>
+    <div>
+        {{ store_info }}
+    </div>
+
+    <div>
+        <h3>Menu items</h3>
+        <ul>
+            {% for item in menu_items %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Amenities</h3>
+        <ul>
+            {% for item in amenities %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Customer experiences</h3>
+        <div>
+            {% for review in reviews %}
+            <div>{{ review }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <h3>Add a review</h3>
+    <form method="POST" action="/submit_review">
+        <!-- <input type="hidden" name="store_id" value=> -->
+        <label>Email:</label>
+        <input type="email", name="email" required>
+
+        <label>Rating (1-5):</label>
+        <select>
+            <option value="1">1 - bad</option>
+            <option value="2">2 - ok</option>
+            <option value="3">3 - good</option>
+            <option value="4">4 - very good</option>
+            <option value="5">5 - awesome</option>
+        </select>
+
+        <label>Comment:</label>
+        <textarea name="comment" rows="4" required>
+        </textarea>
+
+        <button type="submit">Submit your Review</button>
+
+    </form>
+
+    
+</body>
+</html>
