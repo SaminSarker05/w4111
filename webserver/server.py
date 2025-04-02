@@ -12,10 +12,12 @@ Read about it online.
 import os
 from sqlalchemy import *
 from sqlalchemy.pool import NullPool
-from flask import Flask, request, render_template, g, redirect, Response        # g is a namespace object storing global data/context
+from flask import Flask, request, render_template, g, redirect, Response, session        # g is a namespace object storing global data/context
 
 tmpl_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')
 app = Flask(__name__, template_folder=tmpl_dir)
+
+app.secret_key = 'poopoo'
 
 
 # database credentials and URI to connect to postgresql database
@@ -154,15 +156,13 @@ def view_shop(store_id):
     return render_template("shop.html", **context)
 
 #
-# function to submit review given form
+# function to submit customer review 
 #
 @app.route('/submit_review', methods=['POST'])
 def submit_review():
     print("hello world")
-
-
     return redirect("/")
-    
+
 
 # Example of adding new data to the database
 @app.route('/add', methods=['POST'])
@@ -178,10 +178,53 @@ def add():
     return redirect('/')
 
 
-@app.route('/login')
+#
+# login page
+#
+@app.route('/login', methods=['GET', 'POST'])
 def login():
-    abort(401)
-    this_is_never_executed()
+    if request.method == 'GET':
+        return render_template("login.html")
+
+    elif request.method == 'POST':
+        email = request.form.get('email')
+
+        if not email:
+            print('please enter email')
+            return render_template("error.html")
+        
+        # check if user in database, all emails are guarenteed to be unique
+        query = f"""
+                    select *
+                    from customer as c
+                    where c.email='{email}'
+                """
+        
+        cursor = g.conn.execute(text(query))
+        user = cursor.fetchone()
+
+        if not user:
+            return render_template("error.html")
+
+        # save user information in session
+        session['user_id'] = user[0]
+        session['user_name'] = user[2]
+        session['user_email'] = user[1]
+
+        return redirect('/')
+    
+    return render_template("error.html")
+
+
+#
+# logout page
+#
+@app.route('/logout', methods=['GET'])
+def logout():
+    # clear the user information from the session object
+    session.clear()
+
+    return redirect('/login')
 
 
 if __name__ == "__main__":

@@ -38,4 +38,13 @@ pages:
     - home page with all coffee shops and search bar
     - detail page for each store with reviews, menu items, and amenities
     - detail page for each customer where they visiten and when
+    - login/logout pages to identify user --> done with sessions
 
+
+#
+test email user
+jack@example.com
+
+
+flask sessions are used to store information across different requests
+    - two types of sessions client and server side
