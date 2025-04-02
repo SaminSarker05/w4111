@@ -19,7 +19,6 @@ app = Flask(__name__, template_folder=tmpl_dir)
 
 app.secret_key = 'poopoo'
 
-
 # database credentials and URI to connect to postgresql database
 DATABASE_USERNAME = "ss7373"
 DATABASE_PASSWRD = "392982"
@@ -39,29 +38,28 @@ with engine.connect() as conn:
     """
 
 
+#
+# flask middleware
+#
 @app.before_request
 def before_request():
-    """
-    This function is run at the beginning of every web request 
-    (every time you enter an address in the web browser).
-    We use it to setup a database connection that can be used throughout the request.
+    # make sure user is logged in; otherwise redirect to login page
+    if 'user_id' not in session and request.endpoint != 'login':
+        print("hereee")
+        print(session)
+        return redirect('/login')
 
-    The variable g is globally accessible.
-    """
     try:
-        # setup g object before each request to refer to db connection object
+        # setup g object before each request to refer to database connection
         g.conn = engine.connect()
     except:
         print("uh oh, problem connecting to database")
         import traceback; traceback.print_exc()
         g.conn = None
 
+
 @app.teardown_request
 def teardown_request(exception):
-    """
-    At the end of the web request, this makes sure to close the database connection.
-    If you don't, the database could run out of memory!
-    """
     try:
         # close connection after each request
         g.conn.close()
@@ -184,6 +182,7 @@ def add():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'GET':
+        print('now here')
         return render_template("login.html")
 
     elif request.method == 'POST':
@@ -223,6 +222,7 @@ def login():
 def logout():
     # clear the user information from the session object
     session.clear()
+    session.modified = True
 
     return redirect('/login')
 

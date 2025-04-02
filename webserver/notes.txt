@@ -1,8 +1,8 @@
 
 TODO:
     - [DONE] detail page for each shop 
-    - [NOW] login and storing user session
-    - ability to add reviews
+    - [DONE] login and storing user session
+    - [NOW] ability to add reviews
     - search feaure on home page
 
 
@@ -48,3 +48,18 @@ jack@example.com
 
 flask sessions are used to store information across different requests
     - two types of sessions client and server side
+
+
+    """
+    This function is run at the beginning of every web request 
+    (every time you enter an address in the web browser).
+    We use it to setup a database connection that can be used throughout the request.
+
+    The variable g is globally accessible.
+    """
+
+
+    """
+    At the end of the web request, this makes sure to close the database connection.
+    If you don't, the database could run out of memory!
+    """
