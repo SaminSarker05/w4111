@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+    <style>
+        body{ 
+          font-size: 15pt;
+          font-family: "Space Mono", monospace;
+        }
+    </style>
+    <head>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    </head>
+
+<body>
+    <h1>CafeDB</h1>
+    <div>
+        {{ user_info }}
+    </div>
+
+    <ul>
+        <li>total reviews: {{ total_reviews }}</li>
+        <li>total visits: {{ total_visits }}</li>
+        <li>coffee streak: {{ streak }}</li>
+    </ul>
+
+    <div>
+        <h3>all store visits: </h3>
+        {% for visit in visits %}
+            <div> {{visit}} </div>
+        {% endfor %}
+    </div>
+    
+</body>
+</html>

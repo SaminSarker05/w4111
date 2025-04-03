@@ -32,12 +32,7 @@ engine = create_engine(DATABASEURI)
 
 # example of running queries in your database
 with engine.connect() as conn:
-    create_table_command = """
-    CREATE TABLE IF NOT EXISTS test (
-        id serial,
-        name text
-    )
-    """
+    create_table_command = ""
 
 
 #
@@ -192,6 +187,64 @@ def add_review(store_id):
         val = g.conn.commit()
 
     return redirect(f"/shop/{store_id}")
+
+
+@app.route('/customer/<int:customer_id>')
+def customer_detail(customer_id):
+
+    # fetch user information
+    query = f"""
+                select *
+                from customer as c
+                where c.customer_id={customer_id};
+            """
+    cursor = g.conn.execute(text(query))
+    user_info = cursor.fetchone()
+
+    # fetch all store visits of customer
+    query = f"""
+                select v.visit_id, v.visit_date, v.visit_time, cs.store_name, cs.address
+                from visited as v
+                join coffeeshop as cs on v.store_id = cs.store_id
+                where v.customer_id={customer_id};
+            """
+    
+    cursor = g.conn.execute(text(query))
+    visits = cursor.fetchall()
+
+    # calculate total visits
+    query = f"""
+                select count(visit_id)
+                from visited as v
+                where v.customer_id={customer_id};
+            """
+    total_visits = g.conn.execute(text(query)).fetchone()[0]
+
+    # calculate total reviews
+    query = f"""
+                select count(review_id)
+                from customer_review as cr
+                join customer as c on c.customer_id=cr.customer_id
+                where c.customer_id={customer_id};
+            """
+    total_reviews = g.conn.execute(text(query)).fetchone()[0]
+
+    # calculate coffee streak
+    query = f"""
+                select count(visit_id)
+                from visited as v
+                where v.customer_id={customer_id};
+            """
+    streak = None
+
+    context = {}
+    context['user_info'] = user_info
+    context['visits'] = visits
+    context['total_reviews'] = total_reviews
+    context['total_visits'] = total_visits
+    context['streak'] = streak
+
+    return render_template('customer.html', **context)
 
 
 #
