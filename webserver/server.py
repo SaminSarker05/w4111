@@ -13,6 +13,8 @@ import os
 from sqlalchemy import *
 from sqlalchemy.pool import NullPool
 from flask import Flask, request, render_template, g, redirect, Response, session        # g is a namespace object storing global data/context
+from datetime import datetime
+
 
 tmpl_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')
 app = Flask(__name__, template_folder=tmpl_dir)
@@ -68,9 +70,7 @@ def teardown_request(exception):
 
 
 #
-# home page
-# show all coffee shops in database with search bar and preference options
-# maybe add a map
+# home page: show all coffee shops in database with search bar and preference options
 #
 @app.route('/')
 def index():
@@ -79,7 +79,7 @@ def index():
                 SELECT store_name, address, open_time, close_time, phone, avg(r.rating) as avg_rating
                 from coffeeshop as cs
                 join review as r on cs.store_id=r.store_id
-                group by store_name, address, open_time, close_time, phone
+                group by store_name, address, open_time, close_time, phone;
             """
     cursor = g.conn.execute(text(query))
 
@@ -94,8 +94,7 @@ def index():
 
 
 #
-# shop detail page
-# shop information, reviews, and menu
+# shop detail page: information, reviews, amenities, and menu
 # 
 @app.route('/shop/<int:store_id>')
 def view_shop(store_id):
@@ -103,11 +102,11 @@ def view_shop(store_id):
 
     # fetch store details
     query = f"""
-                SELECT store_name, address, open_time, close_time, phone, avg(r.rating) as avg_rating
+                SELECT cs.store_id, store_name, address, open_time, close_time, phone, avg(r.rating) as avg_rating
                 from coffeeshop as cs
                 join review as r on cs.store_id=r.store_id
                 where cs.store_id={store_id}
-                group by store_name, address, open_time, close_time, phone;
+                group by cs.store_id, store_name, address, open_time, close_time, phone;
             """
     cursor = g.conn.execute(text(query))
 
@@ -121,7 +120,7 @@ def view_shop(store_id):
                 join review as r on c.customer_id=r.customer_id
                 join coffeeshop as cs on cs.store_id=r.store_id
                 where cs.store_id={store_id}
-                order by r.rating
+                order by r.rating;
             """
     cursor = g.conn.execute(text(query))
 
@@ -133,7 +132,7 @@ def view_shop(store_id):
                 from menuitem as mi
                 join has_menu as hm on mi.menu_id=hm.menu_id
                 join coffeeshop as cs on cs.store_id=hm.store_id
-                where cs.store_id={store_id}
+                where cs.store_id={store_id};
             """
 
     cursor = g.conn.execute(text(query))
@@ -145,7 +144,7 @@ def view_shop(store_id):
                 from amenity as a
                 join has_amenities as ha on a.amenity_id = ha.amenity_id
                 join coffeeshop as cs on cs.store_id=ha.store_id
-                where cs.store_id={store_id}
+                where cs.store_id={store_id};
             """
         
     cursor = g.conn.execute(text(query))
@@ -153,27 +152,46 @@ def view_shop(store_id):
 
     return render_template("shop.html", **context)
 
-#
-# function to submit customer review 
-#
-@app.route('/submit_review', methods=['POST'])
-def submit_review():
-    print("hello world")
-    return redirect("/")
 
+#
+# function to submit customer review: @app.route('/shop/<int:store_id>')
+#
+@app.route('/add_review/<int:store_id>', methods=['GET', 'POST'])
+def add_review(store_id):
+    if request.method == 'POST':
 
-# Example of adding new data to the database
-@app.route('/add', methods=['POST'])
-def add():
-    # accessing form inputs from user
-    name = request.form['name']
-    
-    # passing params in for each variable into query
-    params = {}
-    params["new_name"] = name
-    g.conn.execute(text('INSERT INTO test(name) VALUES (:new_name)'), params)
-    g.conn.commit()
-    return redirect('/')
+        # fetch id of last review to generate next review_id; since not serial datatype
+        query = f"""
+                    select max(review_id)
+                    from review;
+                """
+        cursor = g.conn.execute(text(query))
+        last_review_id = cursor.fetchone()[0]
+
+        review_id = last_review_id + 1
+        customer_id = session.get('user_id')
+        store_id = store_id
+        comment = request.form.get('comment')
+        rating = int(request.form.get('rating'))
+
+        # insert into review table
+        query = f"""
+                    insert into review(review_id, customer_id, store_id, comment, rating, review_date)
+                    values({review_id}, {customer_id}, {store_id}, '{comment}', {rating}, CURRENT_DATE);
+                """
+        
+        g.conn.execute(text(query))
+        val = g.conn.commit()
+
+        # insert into store_review table; relation table with meta information for coffee shops
+        query = f"""
+                    insert into store_review(review_id, store_id)
+                    values({review_id}, {store_id});
+                """
+        g.conn.execute(text(query))
+        val = g.conn.commit()
+
+    return redirect(f"/shop/{store_id}")
 
 
 #
@@ -196,7 +214,7 @@ def login():
         query = f"""
                     select *
                     from customer as c
-                    where c.email='{email}'
+                    where c.email='{email};'
                 """
         
         cursor = g.conn.execute(text(query))
@@ -231,25 +249,14 @@ if __name__ == "__main__":
     # package for creating command line interfaces/tools
     import click
 
-    # Click based on function decorators
+    # click based on function decorators
     @click.command()
     @click.option('--debug', is_flag=True)              # turn on debug mode
     @click.option('--threaded', is_flag=True)           # handle multiple requests concurrently
     @click.argument('HOST', default='0.0.0.0')
     @click.argument('PORT', default=8111, type=int)
     def run(debug, threaded, host, port):
-        """
-        This function handles command line parameters.
-        Run the server using:
-
-            python server.py
-
-        Show the help text using:
-
-            python server.py --help
-
-        """
-
+        
         HOST, PORT = host, port
         print("running on %s:%d" % (HOST, PORT))
         app.run(host=HOST, port=PORT, debug=debug, threaded=threaded)

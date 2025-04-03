@@ -40,13 +40,11 @@
     </div>
 
     <h3>Add a review</h3>
-    <form method="POST" action="/submit_review">
-        <!-- <input type="hidden" name="store_id" value=> -->
-        <label>Email:</label>
-        <input type="email", name="email" required>
+    <!-- pass in store_id in url parameter -->
+    <form method="POST" action="/add_review/{{ store_info.store_id }}"> 
 
         <label>Rating (1-5):</label>
-        <select>
+        <select name="rating" required>
             <option value="1">1 - bad</option>
             <option value="2">2 - ok</option>
             <option value="3">3 - good</option>

@@ -1,9 +1,11 @@
 
 TODO:
     - [DONE] detail page for each shop 
+        - split vislbe and hidden reviews
     - [DONE] login and storing user session
     - [NOW] ability to add reviews
     - search feaure on home page
+    - another page for company to see, page for users and companies
 
 
 can use bootsrap framework for frontend
@@ -63,3 +65,34 @@ flask sessions are used to store information across different requests
     At the end of the web request, this makes sure to close the database connection.
     If you don't, the database could run out of memory!
     """
+
+reviews and visits are two sepeate things
+
+seperate user profile and their visits page
+
+
+# Example of adding new data to the database
+@app.route('/add', methods=['POST'])
+def add():
+    # accessing form inputs from user
+    name = request.form.get('name')
+    
+    # passing params in for each variable into query
+    params = {}
+    params["new_name"] = name
+    g.conn.execute(text('INSERT INTO test(name) VALUES (:new_name)'), params)
+    g.conn.commit()
+    return redirect('/')
+
+
+"""
+        This function handles command line parameters.
+        Run the server using:
+
+            python server.py
+
+        Show the help text using:
+
+            python server.py --help
+
+        """
