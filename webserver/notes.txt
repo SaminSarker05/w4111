@@ -3,11 +3,14 @@ TODO:
     - [NOW] user coffee streak logic, page ot see all their visits
 
     - search page for all search logic
+
     - home page shows all stores in db and customer profiles
+    - register page for users
 
     - page to see all visit dates and times for customers and where they have been
     - another page for company to see, page for users and companies
     - split home page 
+    - shop add
 
     - [DONE] detail page for each shop 
         - split vislbe and hidden reviews

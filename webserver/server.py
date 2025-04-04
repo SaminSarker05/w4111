@@ -253,11 +253,12 @@ def customer_detail(customer_id):
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'GET':
-        print('now here')
+        print('now here haha')
         return render_template("login.html")
 
     elif request.method == 'POST':
         email = request.form.get('email')
+        print("hahaha", email)
 
         if not email:
             print('please enter email')
@@ -267,13 +268,14 @@ def login():
         query = f"""
                     select *
                     from customer as c
-                    where c.email='{email};'
+                    where c.email='{email}'
                 """
         
         cursor = g.conn.execute(text(query))
         user = cursor.fetchone()
 
         if not user:
+            print("here")
             return render_template("error.html")
 
         # save user information in session
@@ -281,6 +283,7 @@ def login():
         session['user_name'] = user[2]
         session['user_email'] = user[1]
 
+        print("going to home page")
         return redirect('/')
     
     return render_template("error.html")
