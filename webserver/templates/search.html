@@ -35,7 +35,7 @@ map of all coffee shop locations
                 <label for="name_search">Search by Name</label>
                 <input type="text" name="name_search" id="name_search" placeholder="Search coffee shop name">
             </div>
-            
+
             <div>
                 <label for="menu_item">Menu Item</label>
                 <input type="text" name="menu_item" id="menu_item">
@@ -44,6 +44,10 @@ map of all coffee shop locations
             <div>
                 <label for="amenity">Amenity</label>
                 <input type="text" name="amenity" id="amenity">
+            </div>
+
+            <div>
+                <label><input type="checkbox" name="open_now"> Open Now</label>
             </div>
             
             <div>
@@ -69,6 +73,14 @@ map of all coffee shop locations
             <div>
                 <label for="radius">Radius (in meters)</label>
                 <input type="number" name="radius" id="radius">
+            </div>
+
+            <div>
+                <label>Min Price:</label>
+                <input type="number" name="min_price" step="0.01">
+
+                <label>Max Price:</label>
+                <input type="number" name="max_price" step="0.01">
             </div>
         
             <button type="submit">Search</button>

@@ -101,10 +101,17 @@ def search():
     latitude = request.form.get('latitude')
     longitude = request.form.get('longitude')
     name_search = request.form.get('name_search')
+    open_now = request.form.get('open_now')
+
+    min_price = request.form.get('min_price')
+    max_price = request.form.get('max_price')
 
     # where 1=1 starts chain of predicates on query
     query = """
-                select distinct cs.store_id, cs.store_name, cs.address, cs.latitude, cs.longitude, avg(r.rating) as avg_rating
+                select distinct cs.store_id, cs.store_name, cs.address, cs.latitude, cs.longitude, 
+                    avg(r.rating) as avg_rating,
+                    min(m.price) AS min_price,
+                    max(m.price) AS max_price
                 from coffeeshop as cs
                 join has_menu as hm on cs.store_id=hm.store_id
                 join menuitem as m on hm.menu_id=m.menu_id
@@ -113,9 +120,8 @@ def search():
                 left join amenity a on ha.amenity_id=a.amenity_id
                 where 1=1
             """
-    
-    params = []
-    # case unsensitive search of coffee shop name
+
+    # case unsensitive searches using ilike
     if name_search:
         query += f" and cs.store_name ilike '%{name_search}%'"
     
@@ -124,12 +130,24 @@ def search():
     
     if menu_item:
         query += f" and m.item_name ilike '%{menu_item}%'"
+    
+    if open_now == 'on':
+        current_time = datetime.now().time().strftime('%H:%M:%S')
+        query += f" and cs.open_time <= '{current_time}' and cs.close_time > '{current_time}'"
 
     # add group by clause before rating specification to follow query hierarchy
     query += " group by cs.store_id, cs.store_name, cs.address, cs.latitude, cs.longitude"
 
     if rating:
-        query += f" having avg(r.rating) >= {rating};"
+        query += f" having avg(r.rating) >= {rating}"
+    else:
+        query += f" having 1=1"
+
+    if min_price:
+        query += f" and min(m.price) >= {min_price}"
+    
+    if max_price:
+        query += f" and max(m.price) <= {max_price}"
 
     cursor = g.conn.execute(text(query))
     shops = cursor.fetchall()
@@ -152,7 +170,7 @@ def view_shop(store_id):
 
     # fetch store details
     query = f"""
-                SELECT cs.store_id, store_name, address, open_time, close_time, phone, avg(r.rating) as avg_rating
+                select cs.store_id, store_name, email, phone, address, open_time, close_time, phone, avg(r.rating) as avg_rating
                 from coffeeshop as cs
                 join review as r on cs.store_id=r.store_id
                 where cs.store_id={store_id}
