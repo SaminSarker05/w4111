@@ -1,0 +1,92 @@
+<!-- 
+
+show list of people by max coffee streak and a detail view of their visits
+map of all coffee shop locations
+
+-->
+
+
+<!DOCTYPE html>
+<html>
+  <style>
+    body{ 
+      font-size: 15pt;
+      font-family: "Space Mono", monospace;
+    }
+  </style>
+  <head>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  </head>
+
+
+<body>
+    <h1><a href="/">CafeDB</a></h1>
+
+     <div>
+        <h3>hello {{ session.user_name }}!</h3>
+        <a href="/logout">Logout</a>
+        <br>
+     </div>
+
+     <div>
+         <h3>Search for stores:</h3>
+         <form method="POST" action="/search">
+            <div>
+                <label for="name_search">Search by Name</label>
+                <input type="text" name="name_search" id="name_search" placeholder="Search coffee shop name">
+            </div>
+            
+            <div>
+                <label for="menu_item">Menu Item</label>
+                <input type="text" name="menu_item" id="menu_item">
+            </div>
+            
+            <div>
+                <label for="amenity">Amenity</label>
+                <input type="text" name="amenity" id="amenity">
+            </div>
+            
+            <div>
+                <label for="location">Location</label>
+                <input type="text" name="location" id="location">
+            </div>
+        
+            <div>
+                <label for="rating">Minimum Rating</label>
+                <input type="number" name="rating" min="1" max="5" step="1">
+            </div>
+        
+            <div>
+                <label for="latitude">Latitude</label>
+                <input type="number" name="latitude" id="latitude" step="any">
+            </div>
+        
+            <div>
+                <label for="longitude">Longitude</label>
+                <input type="number" name="longitude" id="longitude" step="any">
+            </div>
+        
+            <div>
+                <label for="radius">Radius (in meters)</label>
+                <input type="number" name="radius" id="radius">
+            </div>
+        
+            <button type="submit">Search</button>
+        </form>
+        
+
+
+         <div>
+            {% for n in shops %}
+            <a href="/shop/{{ n.store_id }}">
+            <div>{{n}}</div>
+            </a>
+            {% endfor %}
+        </div>
+     </div>
+
+
+</body>
+
+
+</html>

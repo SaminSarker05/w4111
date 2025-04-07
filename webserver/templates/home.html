@@ -1,3 +1,11 @@
+<!-- 
+
+show list of people by max coffee streak and a detail view of their visits
+map of all coffee shop locations
+
+-->
+
+
 <!DOCTYPE html>
 <html>
   <style>
@@ -12,7 +20,7 @@
 
 
 <body>
-    <h1>CafeDB</h1>
+    <h1><a href="/">CafeDB</a></h1>
 
      <div>
         <h3>hello {{ session.user_name }}!</h3>
@@ -23,12 +31,14 @@
 
     <div>
         {% for n in shops %}
+        <a href="/shop/{{ n.store_id }}">
         <div>{{n}}</div>
+        </a>
         {% endfor %}
     </div>
 
     <div>
-        <h3>Search for stores</h3>
+        <h3> <a href="/search">Search for stores </a></h3>
     </div>
 
 </body>

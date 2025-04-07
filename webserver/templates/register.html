@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body{ 
+          font-size: 15pt;
+          font-family: "Space Mono", monospace;
+        }
+    </style>
+    <head>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    </head>
+</head>
+<body>
+    <h3>Register as new user</h3>
+    <div>
+        <p>already have an account? then <a href="/login">login</a></p>
+    </div>
+
+    <form method="POST" action="/register"> 
+        <label>Email (cannot already be in db):</label>
+        <input type="email" name="email" required>
+
+        <label>First name:</label>
+        <input type="text", name="first_name" required>
+
+        <label>Last name:</label>
+        <input type="text", name="last_name" required>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <div>
+        {{ desc }}
+    </div>
+    
+</body>
+</html>

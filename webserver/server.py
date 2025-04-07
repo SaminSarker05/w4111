@@ -41,7 +41,8 @@ with engine.connect() as conn:
 @app.before_request
 def before_request():
     # make sure user is logged in; otherwise redirect to login page
-    if 'user_id' not in session and request.endpoint != 'login':
+    exempt = ['login', 'register']
+    if 'user_id' not in session and request.endpoint not in exempt:
         print("hereee")
         print(session)
         return redirect('/login')
@@ -71,10 +72,10 @@ def teardown_request(exception):
 def index():
     # fetch all store data and use aggregate function to calculate rating
     query = """
-                SELECT store_name, address, open_time, close_time, phone, avg(r.rating) as avg_rating
+                select cs.store_id, store_name, address, open_time, close_time, phone, avg(r.rating) as avg_rating
                 from coffeeshop as cs
                 join review as r on cs.store_id=r.store_id
-                group by store_name, address, open_time, close_time, phone;
+                group by cs.store_id, store_name, address, open_time, close_time, phone;
             """
     cursor = g.conn.execute(text(query))
 
@@ -86,6 +87,60 @@ def index():
     context["shops"] = shops
 
     return render_template("home.html", **context)
+
+#
+# search page
+#
+@app.route('/search', methods=['GET', 'POST'])
+def search():
+    # if request.method == 'POST':
+    menu_item = request.form.get('menu_item')
+    amenity = request.form.get('amenity')
+    location = request.form.get('location')
+    rating = request.form.get('rating')
+    latitude = request.form.get('latitude')
+    longitude = request.form.get('longitude')
+    name_search = request.form.get('name_search')
+
+    # where 1=1 starts chain of predicates on query
+    query = """
+                select distinct cs.store_id, cs.store_name, cs.address, cs.latitude, cs.longitude, avg(r.rating) as avg_rating
+                from coffeeshop as cs
+                join has_menu as hm on cs.store_id=hm.store_id
+                join menuitem as m on hm.menu_id=m.menu_id
+                join review as r on cs.store_id=r.store_id
+                left join has_amenities as ha on cs.store_id=ha.store_id
+                left join amenity a on ha.amenity_id=a.amenity_id
+                where 1=1
+            """
+    
+    params = []
+    # case unsensitive search of coffee shop name
+    if name_search:
+        query += f" and cs.store_name ilike '%{name_search}%'"
+    
+    if amenity:
+        query += f" and a.amenity_name ilike '%{amenity}%'"
+    
+    if menu_item:
+        query += f" and m.item_name ilike '%{menu_item}%'"
+
+    # add group by clause before rating specification to follow query hierarchy
+    query += " group by cs.store_id, cs.store_name, cs.address, cs.latitude, cs.longitude"
+
+    if rating:
+        query += f" having avg(r.rating) >= {rating};"
+
+    cursor = g.conn.execute(text(query))
+    shops = cursor.fetchall()
+
+    context = {}
+    context['shops'] = shops
+    
+    return render_template('search.html', **context)
+
+    # return render_template('search.html')
+        
 
 
 #
@@ -230,12 +285,11 @@ def customer_detail(customer_id):
     total_reviews = g.conn.execute(text(query)).fetchone()[0]
 
     # calculate coffee streak
+    # a double reference to Visits table, all visits in a consecutive sequence or day streak generate same streak group
     query = f"""
-                select count(visit_id)
-                from visited as v
-                where v.customer_id={customer_id};
             """
     streak = None
+    # another table for # of visits to each shop they have been too
 
     context = {}
     context['user_info'] = user_info
@@ -275,19 +329,74 @@ def login():
         user = cursor.fetchone()
 
         if not user:
-            print("here")
-            return render_template("error.html")
+            context = {}
+            context['desc'] = 'User does not exist in database try again!'
+
+            return render_template("login.html", **context)
 
         # save user information in session
         session['user_id'] = user[0]
         session['user_name'] = user[2]
         session['user_email'] = user[1]
+        print('person logged IN: ID, NAME, EMAIL', session['user_id'], session['user_name'], session['user_email'])
 
         print("going to home page")
         return redirect('/')
     
     return render_template("error.html")
 
+#
+# register page
+#
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if request.method == 'POST':
+        email = request.form.get('email')
+        first_name = request.form.get('first_name')
+        last_name = request.form.get('last_name')
+
+        print(email, first_name, last_name)
+
+        # check if email already exists
+        query = f"""
+                    select *
+                    from customer as c
+                    where c.email='{email}';
+                """
+        cursor = g.conn.execute(text(query))
+        existing_user = cursor.fetchone()
+
+        context= {}
+
+        # if email/user exists already then ask to retry
+        if existing_user:
+            context['desc'] = 'email already exists in db, please try again!'
+            return render_template('register.html', **context)
+
+        # fetch id of last customer to generate next customer_id; since not serial datatype
+        query = f"""
+                    select max(customer_id)
+                    from customer;
+                """
+        cursor = g.conn.execute(text(query))
+        last_customer_id = cursor.fetchone()[0]
+
+        customer_id = last_customer_id + 1
+
+        # insert new user into customer table
+        query = f"""
+                    insert into customer(customer_id, email, first_name, last_name)
+                    values({customer_id}, '{email}', '{first_name}', '{last_name}');
+                """
+        g.conn.execute(text(query))
+
+        g.conn.commit()
+        context['desc'] = 'registration complete please log in!'
+        
+        return render_template('register.html', **context)
+
+    elif request.method == 'GET':
+        return render_template('register.html')
 
 #
 # logout page

@@ -1,28 +1,30 @@
 
 TODO:
     - [NOW] user coffee streak logic, page ot see all their visits
+    CRUD OPERATIONS
+    - [NOW] register page for shops
+    - [NOW] search page for all search logic
 
-    - search page for all search logic
-
-    - home page shows all stores in db and customer profiles
-    - register page for users
+    - home page shows all stores in db and customer profiles, highest ranks
 
     - page to see all visit dates and times for customers and where they have been
+
     - another page for company to see, page for users and companies
-    - split home page 
-    - shop add
+        - related by email
+
 
     - [DONE] detail page for each shop 
         - split vislbe and hidden reviews
         - add review to customer_review table
 
-    people should be able to delete their reviews
+    people should be able to delete their reviews and add visits
     a persons review can be upvoted
     shops should be able to mark a review as visible or hidden
 
     completed
     - [DONE] login and storing user session
     - [DONE] ability to add reviews
+    - [DONE] fix login page and add register page
 
 
 can use bootsrap framework for frontend
