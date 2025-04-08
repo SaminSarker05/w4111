@@ -1,4 +1,3 @@
-
 """
 Columbia's COMS W4111.001 Introduction to Databases
 Example Webserver
@@ -20,7 +19,7 @@ import math
 tmpl_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')
 app = Flask(__name__, template_folder=tmpl_dir)
 
-app.secret_key = 'poopoo'
+app.secret_key = 'very_SECRET_key_ln22col42spaces4utf8crlfpoopoo'
 
 # database credentials and URI to connect to postgresql database
 DATABASE_USERNAME = "ss7373"
@@ -65,8 +64,9 @@ def teardown_request(exception):
     except Exception as e:
         pass
 
+
 #
-# add a new store in user mode
+# admin mode: add new store
 #
 @app.route('/add_store', methods=['POST'])
 def add_store():
@@ -81,7 +81,6 @@ def add_store():
     cursor = g.conn.execute(text(query))
     last_store_id = cursor.fetchone()[0]
 
-    store_id = last_store_id + 1
     store_name = request.form.get('store_name')
     address = request.form.get('address')
     email = session.get('user_email')
@@ -146,6 +145,7 @@ def home():
     context["shops"] = shops
 
     return render_template("home.html", **context)
+
 
 #
 # helper function to find nearby shops based on distance between lat/long coordinates
@@ -258,6 +258,7 @@ def search():
     elif request.method == 'GET':
         return render_template('search.html')
 
+
 #
 # upvote feature
 #
@@ -315,11 +316,15 @@ def delete_review(store_id, review_id):
 
     return redirect(f"/shop/{store_id}")
 
+
 #
-# add menu item route for admin
+# admin mode: add menu item
 #
 @app.route('/add_menu_item/<int:store_id>', methods=['POST'])
 def add_menu_item(store_id):
+    if not session.get('admin'):
+        return redirect('/')
+    
     # fetch id of last menu_id to generate next menu_id; since review_id not serial datatype
     query = f"""
                 select max(menu_id)
@@ -350,10 +355,13 @@ def add_menu_item(store_id):
 
 
 #
-# add amenity route for admin
+# admin mode: add amenity
 #
 @app.route('/add_amenity/<int:store_id>', methods=['POST'])
 def add_amenity(store_id):
+    if not session.get('admin'):
+        return redirect('/')
+    
     # get form data
     existing_amenity_id = request.form.get('existing_amenity_id')
     new_amenity_name = request.form.get('new_amenity_name')
@@ -398,10 +406,13 @@ def add_amenity(store_id):
 
 
 #
-# toggle menu item availabiity for admins
+# admin mode: toggle menu item availabiity
 #
 @app.route('/toggle_availability/<int:store_id>/<int:menu_id>', methods=['POST'])
 def toggle_availability(store_id, menu_id):
+    if not session.get('admin'):
+        return redirect('/')
+
     availability = request.form.get('availability') == 'true'
 
     # update if a menu item is available or not
@@ -417,11 +428,13 @@ def toggle_availability(store_id, menu_id):
 
 
 #
-# toggle comment visiblity for admins
+# admin mode: toggle comment visiblity
 #
 @app.route('/toggle_visibility/<int:store_id>/<int:review_id>', methods=['POST'])
 def toggle_visiblity(store_id, review_id):
-    print('toggling...')
+    if not session.get('admin'):
+        return redirect('/')
+
     visible_status = request.form.get('visible_status')
 
     # update comment visiblity
@@ -435,7 +448,7 @@ def toggle_visiblity(store_id, review_id):
 
     return redirect(f"/shop/{store_id}")
 
-    
+
 #
 # shop detail page: information, reviews, amenities, and menu
 # 
@@ -519,7 +532,7 @@ def view_shop(store_id):
 
 
 #
-# function to submit customer review: @app.route('/shop/<int:store_id>')
+# function to submit customer review
 #
 @app.route('/add_review/<int:store_id>', methods=['GET', 'POST'])
 def add_review(store_id):
@@ -697,6 +710,7 @@ def admin_login():
     
     return render_template("error.html")
 
+
 #
 # login page for users
 #
@@ -742,6 +756,7 @@ def login():
         return redirect('/')
     
     return render_template("error.html")
+
 
 #
 # register page
@@ -795,6 +810,7 @@ def register():
 
     elif request.method == 'GET':
         return render_template('register.html')
+
 
 #
 # logout page

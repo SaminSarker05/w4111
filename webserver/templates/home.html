@@ -19,15 +19,15 @@ map of all coffee shop locations
   </head>
 
 
-<body>
-    <h1><a href="/">CafeDB</a></h1>
-
+<body style="padding-left: 20px;">
     <div>
-        <h3>hello {{ session.user_name }}!</h3>
-        <p><a href="/customer/{{ session.user_id }}">profile</a></p>
-        <a href="/logout">Logout</a>
-        <br>
-        <br>
+        <h1>
+            <a href="/" style="text-decoration: none; color: #333;">☕ CafeDB</a>
+        </h1>
+    
+            <h3 style="margin: 0;">Hey, {{ session.user_name }} 👋</h3>
+            <p style="margin: 5px 0;"><a href="/customer/{{ session.user_id }}" style="color: #007bff; text-decoration: none;">View Profile</a></p>
+            <a href="/logout" style="color: #dc3545; text-decoration: none;">Logout</a>
     </div>
 
      <div>
@@ -59,38 +59,56 @@ map of all coffee shop locations
             </form>
 
             <h3>Your Stores</h3>
-            {% for n in admin_stores %}
-                <a href="/shop/{{ n.store_id }}">
-                <div>{{n}}</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                {% for n in admin_stores %}
+                <a href="/shop/{{ n.store_id }}" 
+                   style="text-decoration: none; color: black; border: 1px solid #ccc; border-radius: 8px; padding: 10px; width: 300px; background-color: #f9f9f9; transition: background-color 0.2s;">
+                    <div>
+                        <strong>{{ n.store_name }}</strong><br>
+                        <span style="font-size: 12pt;">Address: {{ n.address }}</span><br>
+                        <span style="font-size: 10pt; color: gray;">Number: {{ n.phone }}</span><br>
+                        <span style="font-size: 10pt; color: gray;">Open_time: {{ n.open_time }}</span><br>
+                        <span style="font-size: 10pt; color: gray;">Close_time: {{ n.close_time }}</span><br>
+                    </div>
                 </a>
-            {% endfor %}
+                {% endfor %}
+            </div>
 
         {% else %}
-            <div>
+            <h3>All stores in the database: </h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
                 {% for n in shops %}
-                <a href="/shop/{{ n.store_id }}">
-                <div>{{n}}</div>
+                <a href="/shop/{{ n.store_id }}" 
+                   style="text-decoration: none; color: black; border: 1px solid #ccc; border-radius: 8px; padding: 10px; width: 300px; background-color: #f9f9f9; transition: background-color 0.2s;">
+                    <div>
+                        <strong>{{ n.store_name }}</strong><br>
+                        <span style="font-size: 12pt;">Address: {{ n.address }}</span><br>
+                        <span style="font-size: 10pt; color: gray;">Number: {{ n.phone }}</span><br>
+                        <span style="font-size: 10pt; color: gray;">Rating: {{ "%.2f"|format(n.avg_rating) }} / 5</span>
+                    </div>
                 </a>
                 {% endfor %}
             </div>
         
             <div>
-                <h3> <a href="/search">Search for stores </a></h3>
+                <h3> Search for something specific! <a href="/search">here</a></h3>
             </div>
         
             <div>
-                <h3> Leaderboard </h3>
-                <div>
-                    <div>
-                        <p>Top 5 Greatest # of Store visits:</p>
-                        <ul>
-                            {% for user in visits_leaderboard %}
-                                <li>
-                                    <a href="/customer/{{ user.customer_id }}"> {{ user.first_name }} - {{ user.total_visits }} visits </a>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
+                <h3 style="margin-bottom: 10px;">🏆 Leaderboard</h3>
+            
+                <div style="background-color: #f9f9f9; padding: 15px; border-radius: 10px; max-width: 400px;">
+                    <p style="margin-bottom: 10px; font-weight: bold;">Top 5 Most Store Visits:</p>
+                    <ul style="list-style-type: none; padding-left: 0;">
+                        {% for user in visits_leaderboard %}
+                            <li style="margin: 8px 0; padding: 5px; background-color: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                <a href="/customer/{{ user.customer_id }}" style="text-decoration: none; color: #333; font-weight: bold;">
+                                    {{ user.first_name }}
+                                </a>
+                                <span style="float: right; color: #555;">{{ user.total_visits }} visits</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
                 </div>
             </div>
         {% endif %}

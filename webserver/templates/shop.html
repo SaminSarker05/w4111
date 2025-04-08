@@ -10,10 +10,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
     </head>
 
-<body>
-    <h1><a href="/">CafeDB</a></h1>
+<body style="padding-left: 20px;">
     <div>
-        {{ store_info }}
+        <h1>
+            <a href="/" style="text-decoration: none; color: #333;">☕ CafeDB</a>
+        </h1>
+    
+            <h3 style="margin: 0;">Hey, {{ session.user_name }} 👋</h3>
+            <p style="margin: 5px 0;"><a href="/customer/{{ session.user_id }}" style="color: #007bff; text-decoration: none;">View Profile</a></p>
+            <a href="/logout" style="color: #dc3545; text-decoration: none;">Logout</a>
+    </div>
+    <br>
+
+    <div>
+        Name: {{ store_info[1] }} <br>
+        Email: {{ store_info[2] }} <br>
+        Number: {{ store_info[3] }} <br>
+        Address: {{ store_info[4] }} <br>
+        Open time: {{ store_info[5] }} <br>
+        Close time: {{ store_info[6] }} <br>
+        Rating: {{ store_info[8] }} <br>
     </div>
 
     <div>
@@ -40,7 +56,7 @@
 
         <ul>
             {% for item in menu_items %}
-                <li>{{ item }}</li>
+                <li>name: {{ item.item_name }}, price: {{ item.price }}, Available: {{ item.availability }}</li>
                 {% if session.admin %}
                     <form method="POST" action="/toggle_availability/{{ store_id }}/{{ item.menu_id }}" style="display: inline;">
                         <label>Availability:</label>
@@ -55,6 +71,7 @@
         </ul>
 
         <h3>Amenities</h3>
+        {% if session.admin %}
         <p>add amenity: </p>
         <form method="POST" action="/add_amenity/{{ store_info.store_id }}">
             <label>Select Existing Amenity:</label>
@@ -74,6 +91,7 @@
             <br>
             <button type="submit">Add Amenity</button>
         </form>
+        {% endif %}
         <ul>
             {% for item in amenities %}
                 <li>{{ item }}</li>
@@ -85,7 +103,12 @@
         <div>
             {% for review in reviews %}
             <div>
-                {{ review }}
+                <!-- first_name, r.rating, r.comment, r.review_date, r.review_id, c.customer_id, cr.helpful_votes -->
+                name: {{ review.first_name }} <br>
+                rating: {{ review.rating }} <br>
+                comment: {{ review.comment }} <br>
+                date: {{ review.review_date }} <br>
+                upvotes: {{ review.helpful_votes }} <br>
 
                 {% if not session.admin %}
                     <form action="/upvote/{{ store_id }}/{{ review.review_id }}" method="POST" style="display: inline;">
@@ -129,7 +152,6 @@
     </form>
 
     <h3>Add a review</h3>
-    <!-- pass in store_id in url parameter -->
     <form method="POST" action="/add_review/{{ store_info.store_id }}"> 
 
         <label>Rating (1-5):</label>

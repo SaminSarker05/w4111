@@ -19,21 +19,23 @@ map of all coffee shop locations
   </head>
 
 
-<body>
-    <h1><a href="/">CafeDB</a></h1>
-
-     <div>
-        <h3>hello {{ session.user_name }}!</h3>
-        <a href="/logout">Logout</a>
-        <br>
-     </div>
+<body style="padding-left: 20px;">
+    <div>
+        <h1>
+            <a href="/" style="text-decoration: none; color: #333;">☕ CafeDB</a>
+        </h1>
+    
+            <h3 style="margin: 0;">Hey, {{ session.user_name }} 👋</h3>
+            <p style="margin: 5px 0;"><a href="/customer/{{ session.user_id }}" style="color: #007bff; text-decoration: none;">View Profile</a></p>
+            <a href="/logout" style="color: #dc3545; text-decoration: none;">Logout</a>
+    </div>
 
      <div>
          <h3>Search for stores:</h3>
          <form method="POST" action="/search">
             <div>
                 <label for="name_search">Search by Name</label>
-                <input type="text" name="name_search" id="name_search" placeholder="Search coffee shop name">
+                <input type="text" name="name_search" id="name_search">
             </div>
 
             <div>
@@ -47,12 +49,7 @@ map of all coffee shop locations
             </div>
 
             <div>
-                <label><input type="checkbox" name="open_now"> Open Now</label>
-            </div>
-            
-            <div>
-                <label for="location">Location</label>
-                <input type="text" name="location" id="location">
+                <label>Open Now <input type="checkbox" name="open_now"></label>
             </div>
         
             <div>
@@ -81,13 +78,16 @@ map of all coffee shop locations
         
             <button type="submit">Search</button>
         </form>
-        
-
-
-         <div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
             {% for n in shops %}
-            <a href="/shop/{{ n.store_id }}">
-            <div>{{n}}</div>
+            <a href="/shop/{{ n.store_id }}" 
+               style="text-decoration: none; color: black; border: 1px solid #ccc; border-radius: 8px; padding: 10px; width: 300px; background-color: #f9f9f9; transition: background-color 0.2s;">
+                <div>
+                    <strong>{{ n.store_name }}</strong><br>
+                    <span style="font-size: 12pt;">Address: {{ n.address }}</span><br>
+                    <span style="font-size: 10pt; color: gray;">Number: {{ n.phone }}</span><br>
+                    <span style="font-size: 10pt; color: gray;">Rating: {{ "%.2f"|format(n.avg_rating) }} / 5</span>
+                </div>
             </a>
             {% endfor %}
         </div>

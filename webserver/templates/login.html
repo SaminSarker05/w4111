@@ -11,17 +11,21 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
     </head>
 </head>
-<body>
-    <h3>Enter your email:</h3>
-    <p>admin mode login <a href="/admin_login">here</a></p>
+<body style="padding-left: 20px;">
+    <h1><a href="/">CafeDB</a></h1>
+    <p>admin mode: <a href="/admin_login">here</a></p>
 
-    <p>Dont have an account? then <a href="/register">register</a></p>
+    <h3>Enter your email:</h3>
+
     <form method="POST" action="/login">
         <label>Email:</label>
         <input type="email" name="email" required>
-
+        
         <button type="submit"> Login </button>
     </form>
+
+    <p>Dont have an account?! then <a href="/register">register</a></p>
+
     <div>
         {{ desc }}
     </div>

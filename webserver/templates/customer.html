@@ -10,8 +10,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
     </head>
 
-<body>
-    <h1><a href="/">CafeDB</a></h1>
+<body style="padding-left: 20px;">
+    <div>
+        <h1>
+            <a href="/" style="text-decoration: none; color: #333;">☕ CafeDB</a>
+        </h1>
+    
+            <h3 style="margin: 0;">Hey, {{ session.user_name }} 👋</h3>
+            <p style="margin: 5px 0;"><a href="/customer/{{ session.user_id }}" style="color: #007bff; text-decoration: none;">View Profile</a></p>
+            <a href="/logout" style="color: #dc3545; text-decoration: none;">Logout</a>
+    </div>
+
+    <br>
+
     <div>
         {{ user_info }}
     </div>
