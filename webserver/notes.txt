@@ -1,14 +1,6 @@
 
 TODO:
     - [] user coffee streak logic, page ot see all their visits
-    - [] map feature on home page
-    - only display items that are availaiblity set by shops
-
-    - [NOW] register page for shops/admins
-        - shops should be able to mark a review as visible or hidden
-        - another page for company to see, page for users and companies, related by email
-        - can set reviews as visible or invisible
-
     - [OPENED] home page shows all stores in db and customer profiles, highest ranks, see top 5 people with greatest visits and streaks
 
 COMPLETED:
@@ -22,6 +14,9 @@ COMPLETED:
         - [DONE] imeplement upvote feature
     - [DONE] people should be able to delete their reviews and add visits
     - [DONE] make all comments visible for admins
+    - [DONE] register page for shops/admins
+        - shops should be able to mark a review as visible or hidden and menu_itmes as availabile
+        - another page for company to see, page for users and companies, related by email
 
 
 can use bootsrap framework for frontend

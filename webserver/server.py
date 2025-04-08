@@ -407,11 +407,11 @@ def toggle_availability(store_id, menu_id):
     # update if a menu item is available or not
     query = f"""
                 update menuitem
-                set availability={availabiity}
+                set availability={availability}
                 where menu_id={menu_id} and store_id={store_id};
             """
     g.conn.execute(text(query))
-    g.commit()
+    g.conn.commit()
 
     return redirect(f"/shop/{store_id}")
 
@@ -485,7 +485,7 @@ def view_shop(store_id):
 
     # fetch menu items
     query = f"""
-                select item_name, price, availability
+                select item_name, mi.menu_id, price, availability
                 from menuitem as mi
                 join has_menu as hm on mi.menu_id=hm.menu_id
                 join coffeeshop as cs on cs.store_id=hm.store_id
