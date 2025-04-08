@@ -18,26 +18,115 @@
 
     <div>
         <h3>Menu items</h3>
+
+        {% if session.admin %}
+            <p>add menu item: </p>
+            <form method="POST" action="/add_menu_item/{{ store_info.store_id }}">
+                <label>Item Name:</label>
+                <input type="text" name="item_name" required>
+                <br>
+                <label>Price:</label>
+                <input type="number" step="0.01" name="price" required>
+                <br>
+                <label>Available:</label>
+                <select name="availability" required>
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                </select>
+                <br>
+                <button type="submit">Add Menu Item</button>
+            </form>
+        {% endif %}
+
         <ul>
             {% for item in menu_items %}
                 <li>{{ item }}</li>
+                {% if session.admin %}
+                    <form method="POST" action="/toggle_availability/{{ store_id }}/{{ item.menu_id }}" style="display: inline;">
+                        <label>Availability:</label>
+                        <select name="availability" required>
+                            <option value="true">Available</option>
+                            <option value="false">Not Available</option>
+                        </select>
+                        <button type="submit">Update</button>
+                    </form>
+                {% endif %}
             {% endfor %}
         </ul>
 
         <h3>Amenities</h3>
+        <p>add amenity: </p>
+        <form method="POST" action="/add_amenity/{{ store_info.store_id }}">
+            <label>Select Existing Amenity:</label>
+            <select name="existing_amenity_id">
+                <option value="">-- Select an Amenity --</option>
+                {% for amenity in all_amenities %}
+                    <option value="{{ amenity.amenity_id }}">{{ amenity.amenity_name }}</option>
+                {% endfor %}
+            </select>
+            <br>
+            <p>Or Create a New Amenity</p>
+            <label>Amenity Name:</label>
+            <input type="text" name="new_amenity_name">
+            <br>
+            <label>Description:</label>
+            <textarea name="new_amenity_description" rows="3"></textarea>
+            <br>
+            <button type="submit">Add Amenity</button>
+        </form>
         <ul>
             {% for item in amenities %}
                 <li>{{ item }}</li>
             {% endfor %}
         </ul>
 
+
         <h3>Customer experiences</h3>
         <div>
             {% for review in reviews %}
-            <div>{{ review }}</div>
+            <div>
+                {{ review }}
+
+                {% if not session.admin %}
+                    <form action="/upvote/{{ store_id }}/{{ review.review_id }}" method="POST" style="display: inline;">
+                        <button type="submit" >Upvote</button>
+                    </form>
+
+                    {% if review.customer_id == session.user_id %}
+                    <form action="/delete_review/{{ store_id }}/{{ review.review_id }}" method="POST" style="display: inline;">
+                        <button type="submit">Delete</button>
+                    </form>
+                    {% endif %}
+                {% else %}
+                    <form method="POST" action="/toggle_visibility/{{ store_id }}/{{ review.review_id }}" style="display: inline;">
+                        <label>Visibility:</label>
+                        <select name="visible_status" required>
+                            <option value="visible">Visible</option>
+                            <option value="hidden">Hidden</option>
+                        </select>
+                        <button type="submit">Update</button>
+                    </form>
+                {% endif %}
+
+            </div>
             {% endfor %}
         </div>
     </div>
+
+    {% if not session.admin %}
+
+    <h3>Record your visit</h3>
+    <form method="POST" action="/add_visit/{{ store_info.store_id }}"> 
+
+        <label for="visit_date">Date of Visit:</label>
+        <input type="date" id="visit_date" name="visit_date" required>
+
+        <label for="visit_time">Time of Visit:</label>
+        <input type="time" id="visit_time" name="visit_time" required>
+
+        <button type="submit">Submit your Review</button>
+
+    </form>
 
     <h3>Add a review</h3>
     <!-- pass in store_id in url parameter -->
@@ -59,6 +148,8 @@
         <button type="submit">Submit your Review</button>
 
     </form>
+
+    {% endif %}
 
     
 </body>

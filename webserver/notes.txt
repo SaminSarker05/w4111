@@ -1,30 +1,27 @@
 
 TODO:
-    - [NOW] user coffee streak logic, page ot see all their visits
-    CRUD OPERATIONS
-    - [NOW] register page for shops
-    - [NOW] search page for all search logic
+    - [] user coffee streak logic, page ot see all their visits
+    - [] map feature on home page
+    - only display items that are availaiblity set by shops
 
-    - home page shows all stores in db and customer profiles, highest ranks
+    - [NOW] register page for shops/admins
+        - shops should be able to mark a review as visible or hidden
+        - another page for company to see, page for users and companies, related by email
+        - can set reviews as visible or invisible
 
-    - page to see all visit dates and times for customers and where they have been
+    - [OPENED] home page shows all stores in db and customer profiles, highest ranks, see top 5 people with greatest visits and streaks
 
-    - another page for company to see, page for users and companies
-        - related by email
-
-
-    - [DONE] detail page for each shop 
-        - split vislbe and hidden reviews
-        - add review to customer_review table
-
-    people should be able to delete their reviews and add visits
-    a persons review can be upvoted
-    shops should be able to mark a review as visible or hidden
-
-    completed
+COMPLETED:
     - [DONE] login and storing user session
     - [DONE] ability to add reviews
     - [DONE] fix login page and add register page
+    - [DONE] search page for all search logic
+    - [DONE] detail page for each shop 
+        - [DONE] split vislbe and hidden reviews
+        - [DONE] add review to customer_review table
+        - [DONE] imeplement upvote feature
+    - [DONE] people should be able to delete their reviews and add visits
+    - [DONE] make all comments visible for admins
 
 
 can use bootsrap framework for frontend
