@@ -81,6 +81,8 @@ def add_store():
     cursor = g.conn.execute(text(query))
     last_store_id = cursor.fetchone()[0]
 
+    store_id = last_store_id + 1
+
     store_name = request.form.get('store_name')
     address = request.form.get('address')
     email = session.get('user_email')
