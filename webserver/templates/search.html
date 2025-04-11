@@ -86,7 +86,7 @@ map of all coffee shop locations
                     <strong>{{ n.store_name }}</strong><br>
                     <span style="font-size: 12pt;">Address: {{ n.address }}</span><br>
                     <span style="font-size: 10pt; color: gray;">Number: {{ n.phone }}</span><br>
-                    <span style="font-size: 10pt; color: gray;">Rating: {{ "%.2f"|format(n.avg_rating) }} / 5</span>
+                    <span style="font-size: 10pt; color: gray;">Rating: {{ n.avg_rating }} / 5</span>
                 </div>
             </a>
             {% endfor %}
