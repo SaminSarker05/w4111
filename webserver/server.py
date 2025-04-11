@@ -197,9 +197,9 @@ def search():
                         min(m.price) AS min_price,
                         max(m.price) AS max_price
                     from coffeeshop as cs
-                    join has_menu as hm on cs.store_id=hm.store_id
-                    join menuitem as m on hm.menu_id=m.menu_id
-                    join review as r on cs.store_id=r.store_id
+                    left join has_menu as hm on cs.store_id=hm.store_id
+                    left join menuitem as m on hm.menu_id=m.menu_id
+                    left join review as r on cs.store_id=r.store_id
                     left join has_amenities as ha on cs.store_id=ha.store_id
                     left join amenity a on ha.amenity_id=a.amenity_id
                     where 1=1
